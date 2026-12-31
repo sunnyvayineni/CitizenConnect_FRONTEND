@@ -100,7 +100,6 @@ export function PoliticianDashboard({ user, onLogout }) {
     try {
       const updated = await api.issues.addResponse(issueId, {
         message: responseText,
-        authorName: user.name,
       });
       setIssues((prev) => prev.map((issue) =>
         issue.id === String(updated.id) ? formatIssue(updated) : issue
@@ -119,7 +118,6 @@ export function PoliticianDashboard({ user, onLogout }) {
         title: announcementData.title,
         content: announcementData.content,
         category: announcementData.category,
-        authorName: user.name,
       });
       setAnnouncements((prev) => [formatAnnouncement(created), ...prev]);
       setShowAnnouncementModal(false);

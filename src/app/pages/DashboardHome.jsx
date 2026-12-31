@@ -197,7 +197,7 @@ export function DashboardHome() {
     setShowProfileModal(true);
   };
 
-  const saveProfile = () => {
+  const saveProfile = async () => {
     const trimmedName = profileName.trim();
     const trimmedPhone = profilePhone.trim();
 
@@ -206,12 +206,17 @@ export function DashboardHome() {
       return;
     }
 
-    if (trimmedPhone && !/^[0-9+() -]{7,20}$/.test(trimmedPhone)) {
+    if (!/^[0-9+() -]{7,20}$/.test(trimmedPhone)) {
       setProfileError(d.profilePhoneInvalid);
       return;
     }
 
-    updateProfile({ name: trimmedName, phoneNumber: trimmedPhone });
+    try {
+      await updateProfile({ name: trimmedName, phoneNumber: trimmedPhone });
+    } catch (err) {
+      setProfileError(err.message);
+      return;
+    }
     trackEvent('save_profile', { role: user.role });
     setShowProfileModal(false);
     showToast('success', d.profileUpdated);

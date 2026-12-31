@@ -22,7 +22,7 @@ export function AdminDashboard({ user, onLogout }) {
     setLoading(true);
     setError('');
     try {
-      const [userList, issueList] = await Promise.all([api.admin.users(user.email), api.issues.all()]);
+      const [userList, issueList] = await Promise.all([api.admin.users(), api.issues.all()]);
       setUsers(Array.isArray(userList) ? userList : []);
       setIssues(Array.isArray(issueList) ? issueList : []);
     } catch (err) {
@@ -106,7 +106,7 @@ export function AdminDashboard({ user, onLogout }) {
   const toggleUserStatus = async (userId, status) => {
     try {
       const nextStatus = status === 'active' ? 'suspended' : 'active';
-      await api.admin.updateUserStatus(userId, nextStatus, user.email);
+      await api.admin.updateUserStatus(userId, nextStatus);
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update user status.');
@@ -115,7 +115,7 @@ export function AdminDashboard({ user, onLogout }) {
 
   const updateUserRole = async (userId, role) => {
     try {
-      await api.admin.updateUserRole(userId, role, user.email);
+      await api.admin.updateUserRole(userId, role);
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update user role.');

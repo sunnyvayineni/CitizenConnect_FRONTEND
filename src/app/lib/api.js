@@ -10,17 +10,32 @@ function extractApiError(payload, response) {
   return `Request failed with status ${response.status}`;
 }
 
+function savedToken() {
+  try {
+    return JSON.parse(localStorage.getItem('cc_user'))?.token;
+  } catch {
+    return undefined;
+  }
+}
+
 async function request(path, options = {}) {
+  const token = savedToken();
   const response = await fetch(`${API_BASE_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
-      ...(options.headers || {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     ...options,
   });
 
   const contentType = response.headers.get('content-type') || '';
   const payload = contentType.includes('application/json') ? await response.json() : await response.text();
+
+  if (response.status === 401 && token) {
+    // The session ended (or the server restarted): sign in again
+    localStorage.removeItem('cc_user');
+    window.location.assign('/signin');
+  }
 
   if (!response.ok) {
     throw new Error(extractApiError(payload, response));
@@ -37,7 +52,7 @@ export const api = {
     completeOnboarding: (body) => request('/auth/onboarding', { method: 'POST', body: JSON.stringify(body) }),
   },
   issues: {
-    mine: (email) => request(`/issues/mine?email=${encodeURIComponent(email)}`),
+    mine: () => request('/issues/mine'),
     all: () => request('/issues'),
     create: (body) => request('/issues', { method: 'POST', body: JSON.stringify(body) }),
     upvote: (issueId) => request(`/issues/${issueId}/upvote`, { method: 'POST' }),
@@ -56,14 +71,14 @@ export const api = {
     create: (body) => request('/feedback', { method: 'POST', body: JSON.stringify(body) }),
   },
   admin: {
-    users: (requesterEmail) => request(`/admin/users?requesterEmail=${encodeURIComponent(requesterEmail)}`),
-    updateUserStatus: (userId, status, requesterEmail) =>
-      request(`/admin/users/${userId}/status?requesterEmail=${encodeURIComponent(requesterEmail)}`, {
+    users: () => request('/admin/users'),
+    updateUserStatus: (userId, status) =>
+      request(`/admin/users/${userId}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ status }),
       }),
-    updateUserRole: (userId, role, requesterEmail) =>
-      request(`/admin/users/${userId}/role?requesterEmail=${encodeURIComponent(requesterEmail)}`, {
+    updateUserRole: (userId, role) =>
+      request(`/admin/users/${userId}/role`, {
         method: 'PATCH',
         body: JSON.stringify({ role }),
       }),
