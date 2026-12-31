@@ -29,7 +29,7 @@ export function CitizenDashboard({ user, onLogout }) {
     setError('');
     try {
       const [myIssues, announcements] = await Promise.all([
-        api.issues.mine(user.email),
+        api.issues.mine(),
         api.announcements.all(),
       ]);
       setIssues(myIssues.map(formatIssue));
@@ -83,7 +83,6 @@ export function CitizenDashboard({ user, onLogout }) {
         description: issueData.description,
         category: issueData.category,
         location: issueData.location,
-        reporterEmail: user.email,
       });
       setIssues((prev) => [formatIssue(created), ...prev]);
       setShowIssueModal(false);
@@ -112,8 +111,6 @@ export function CitizenDashboard({ user, onLogout }) {
         rating: feedbackData.rating,
         feedback: feedbackData.feedback,
         category: feedbackData.category,
-        authorName: user.name,
-        email: user.email,
       });
       setShowFeedbackModal(false);
     } catch (err) {

@@ -58,7 +58,6 @@ export function OnboardingPage() {
     setLoading(true);
     try {
       await completeOnboarding({
-        email: user.email,
         name: name.trim(),
         phoneNumber: phoneNumber.trim(),
       });
