@@ -7,7 +7,8 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const stored = localStorage.getItem('cc_user');
-        return stored ? JSON.parse(stored) : null;
+      const saved = stored ? JSON.parse(stored) : null;
+      return saved?.token ? saved : null; // logins saved before tokens existed
     } catch {
       return null;
     }
@@ -48,24 +49,20 @@ export function AuthProvider({ children }) {
   };
 
   const completeOnboarding = async (data) => {
-    if (!data?.email || !data?.name || !data?.phoneNumber) {
-      throw new Error('Email, name, and phone number are required.');
+    if (!data?.name || !data?.phoneNumber) {
+      throw new Error('Name and phone number are required.');
     }
     const newUser = await api.auth.completeOnboarding(data);
     return persistUser(newUser);
   };
 
-  const updateProfile = (updates) => {
+  const updateProfile = async (updates) => {
     if (!user) {
       throw new Error('No active user session.');
     }
 
-    const nextUser = {
-      ...user,
-      ...updates,
-    };
-
-    return persistUser(nextUser);
+    const saved = await api.auth.completeOnboarding({ name: updates.name, phoneNumber: updates.phoneNumber });
+    return persistUser({ ...user, ...saved });
   };
 
   const logout = () => {
